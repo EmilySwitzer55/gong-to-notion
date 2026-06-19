@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kick-off → Notion</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0f1117;
+      --surface:   #181c25;
+      --border:    #272d3d;
+      --accent:    #5b7fff;
+      --accent-hi: #7b9bff;
+      --success:   #3ecf8e;
+      --error:     #ff5c5c;
+      --text:      #e8ecf4;
+      --muted:     #7a8499;
+      --radius:    10px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 48px 24px 80px;
+    }
+
+    header {
+      width: 100%;
+      max-width: 720px;
+      margin-bottom: 40px;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 600;
+      line-height: 1.25;
+      color: var(--text);
+    }
+
+    h1 span {
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .subtitle {
+      margin-top: 8px;
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 720px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      margin-bottom: 16px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .field-label .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .saved-badge {
+      display: none;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--success);
+      background: rgba(62, 207, 142, 0.1);
+      border: 1px solid rgba(62, 207, 142, 0.25);
+      border-radius: 4px;
+      padding: 2px 7px;
+      margin-left: auto;
+      letter-spacing: 0.04em;
+    }
+
+    input[type="password"],
+    input[type="text"],
+    textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      padding: 12px 14px;
+      outline: none;
+      transition: border-color 0.15s;
+      resize: none;
+    }
+
+    input[type="password"]::placeholder,
+    input[type="text"]::placeholder,
+    textarea::placeholder {
+      color: var(--muted);
+    }
+
+    input[type="password"]:focus,
+    input[type="text"]:focus,
+    textarea:focus {
+      border-color: var(--accent);
+    }
+
+    textarea {
+      height: 280px;
+      line-height: 1.6;
+    }
+
+    .char-count {
+      font-size: 11px;
+      color: var(--muted);
+      text-align: right;
+      margin-top: 6px;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+
+    .hint a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .hint a:hover { text-decoration: underline; }
+
+    button#run {
+      width: 100%;
+      max-width: 720px;
+      padding: 15px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    button#run:hover:not(:disabled) { background: var(--accent-hi); }
+    button#run:active:not(:disabled) { transform: scale(0.99); }
+    button#run:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .spinner {
+      width: 18px; height: 18px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    #status {
+      width: 100%;
+      max-width: 720px;
+      margin-top: 16px;
+      border-radius: var(--radius);
+      font-size: 14px;
+      line-height: 1.6;
+      display: none;
+    }
+
+    #status.success {
+      background: rgba(62, 207, 142, 0.08);
+      border: 1px solid rgba(62, 207, 142, 0.3);
+      padding: 20px 24px;
+      display: block;
+    }
+
+    #status.error {
+      background: rgba(255, 92, 92, 0.08);
+      border: 1px solid rgba(255, 92, 92, 0.3);
+      padding: 20px 24px;
+      display: block;
+    }
+
+    #status.log {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 20px 24px;
+      display: block;
+    }
+
+    .status-title {
+      font-weight: 600;
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+
+    .success .status-title { color: var(--success); }
+    .error   .status-title { color: var(--error); }
+    .log     .status-title { color: var(--muted); }
+
+    #notion-link {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 9px 18px;
+      background: var(--success);
+      color: #0f1117;
+      border-radius: 7px;
+      font-weight: 600;
+      font-size: 13px;
+      text-decoration: none;
+    }
+
+    #notion-link:hover { opacity: 0.9; }
+
+    .log-lines {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--muted);
+      white-space: pre-wrap;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="eyebrow">GoFormz</div>
+    <h1>Kick-off Call <span>→ Notion</span></h1>
+    <p class="subtitle">Paste a Gong transcript and automatically create a new Implementation Plan page under Customer Onboarding Plans.</p>
+  </header>
+
+  <!-- API Key -->
+  <div class="card">
+    <div class="field-label">
+      <span class="dot"></span>Anthropic API Key
+      <span class="saved-badge" id="api-saved">✓ Saved</span>
+    </div>
+    <input type="password" id="api-key" placeholder="sk-ant-..." autocomplete="off" />
+    <p class="hint">Your key is never sent anywhere except Anthropic. Get one at <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a>.</p>
+  </div>
+
+  <!-- Notion Token -->
+  <div class="card">
+    <div class="field-label">
+      <span class="dot"></span>Notion Access Token
+      <span class="saved-badge" id="notion-saved">✓ Saved</span>
+    </div>
+    <input type="password" id="notion-token" placeholder="ntn_..." autocomplete="off" />
+    <p class="hint">Both keys are saved in your browser — you'll only need to enter them once.</p>
+  </div>
+
+  <!-- Transcript -->
+  <div class="card">
+    <div class="field-label"><span class="dot"></span>Gong Transcript</div>
+    <textarea id="transcript" placeholder="Paste the full Gong call transcript here…"></textarea>
+    <div class="char-count" id="char-count">0 characters</div>
+  </div>
+
+  <button id="run" onclick="run()">
+    <div class="spinner" id="spinner"></div>
+    <span id="btn-label">Create Notion Page</span>
+  </button>
+
+  <div id="status"></div>
+
+  <script>
+    const NOTION_PARENT_ID = "b127b735-cca4-4e9b-8adc-9ae041a9d685";
+    const NOTION_MCP_URL   = "https://mcp.notion.com/mcp";
+
+    // Load saved keys on page load
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedApiKey      = localStorage.getItem('gtn_api_key');
+      const savedNotionToken = localStorage.getItem('gtn_notion_token');
+      if (savedApiKey)      { document.getElementById('api-key').value = savedApiKey; document.getElementById('api-saved').style.display = 'inline'; }
+      if (savedNotionToken) { document.getElementById('notion-token').value = savedNotionToken; document.getElementById('notion-saved').style.display = 'inline'; }
+    });
+
+    // Auto-save keys as user types
+    document.getElementById('api-key').addEventListener('input', function() {
+      localStorage.setItem('gtn_api_key', this.value.trim());
+      document.getElementById('api-saved').style.display = this.value.trim() ? 'inline' : 'none';
+    });
+    document.getElementById('notion-token').addEventListener('input', function() {
+      localStorage.setItem('gtn_notion_token', this.value.trim());
+      document.getElementById('notion-saved').style.display = this.value.trim() ? 'inline' : 'none';
+    });
+
+    // Character counter
+    const ta = document.getElementById('transcript');
+    const cc = document.getElementById('char-count');
+    ta.addEventListener('input', () => {
+      cc.textContent = ta.value.length.toLocaleString() + ' characters';
+    });
+
+    function setLoading(on) {
+      const btn = document.getElementById('run');
+      const spinner = document.getElementById('spinner');
+      const label = document.getElementById('btn-label');
+      btn.disabled = on;
+      spinner.style.display = on ? 'block' : 'none';
+      label.textContent = on ? 'Creating page…' : 'Create Notion Page';
+    }
+
+    function showLog(msg) {
+      const el = document.getElementById('status');
+      el.className = 'log';
+      el.innerHTML = '<div class="status-title">Working…</div><div class="log-lines">' + msg + '</div>';
+    }
+
+    function showError(msg) {
+      const el = document.getElementById('status');
+      el.className = 'error';
+      el.innerHTML = '<div class="status-title">Something went wrong</div><div>' + msg + '</div>';
+    }
+
+    function showSuccess(pageTitle, pageUrl) {
+      const el = document.getElementById('status');
+      el.className = 'success';
+      el.innerHTML = '<div class="status-title">✓ Notion page created</div>'
+        + '<div><strong>' + pageTitle + '</strong> has been added to Customer Onboarding Plans.</div>'
+        + (pageUrl ? '<a href="' + pageUrl + '" target="_blank" id="notion-link">Open in Notion →</a>' : '');
+    }
+
+    async function run() {
+      const apiKey = document.getElementById('api-key').value.trim();
+      const notionToken = document.getElementById('notion-token').value.trim();
+      const transcript = document.getElementById('transcript').value.trim();
+
+      if (!apiKey) return showError('Please enter your Anthropic API key.');
+      if (!notionToken) return showError('Please enter your Notion access token.');
+      if (!transcript) return showError('Please paste a transcript.');
+
+      setLoading(true);
+      showLog('Sending transcript to Claude…');
+
+      const systemPrompt = `You are an implementation planning assistant for GoFormz, a digital forms and workflow company.
+
+Your job is to analyze kick-off call transcripts and create a structured implementation plan page in Notion.
+
+The page should be created as a sub-page under the Customer Onboarding Plans page (ID: ${NOTION_PARENT_ID}).
+
+Page title format: "[Customer Name] : GoFormz Implementation Resources"
+
+Page structure to create (use Notion heading and paragraph blocks):
+1. Team Overview
+   - GoFormz Implementation Team (names/roles mentioned)
+   - Customer Implementation Team (names/roles mentioned)
+
+2. Project Overview
+   - What the customer does / their industry
+   - Why they are implementing GoFormz
+   - Key use cases discussed
+
+3. Goals & Success Criteria
+   - What success looks like for this customer
+
+4. Timeline & Milestones
+   - Any dates or phases mentioned
+
+5. Action Items
+   - Specific next steps with owners if mentioned
+
+6. Key Notes
+   - Any important decisions, blockers, or context from the call
+
+Extract all information directly from the transcript. If something was not mentioned, omit that section rather than making it up.
+
+After creating the page, return the page URL so the user can open it.`;
+
+      try {
+        const response = await fetch("https://api.anthropic.com/v1/messages", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-api-key": apiKey,
+            "anthropic-version": "2023-06-01",
+            "anthropic-beta": "mcp-client-2025-11-20"
+          },
+          body: JSON.stringify({
+            model: "claude-sonnet-4-6",
+            max_tokens: 4096,
+            system: systemPrompt,
+            messages: [
+              {
+                role: "user",
+                content: "Here is the kick-off call transcript. Please analyze it and create the Notion implementation plan page now.\n\n---\n\n" + transcript
+              }
+            ],
+            mcp_servers: [
+              {
+                type: "url",
+                url: NOTION_MCP_URL,
+                name: "notion",
+                authorization_token: notionToken
+              }
+            ]
+          })
+        });
+
+        if (!response.ok) {
+          const err = await response.json().catch(() => ({}));
+          throw new Error((err && err.error && err.error.message) || ("API error " + response.status));
+        }
+
+        const data = await response.json();
+
+        const textBlocks = (data.content || []).filter(function(b) { return b.type === "text"; });
+        const fullText = textBlocks.map(function(b) { return b.text; }).join("\n");
+
+        const urlMatch = fullText.match(/https:\/\/(?:www\.)?notion\.so\/[^\s\)"']+/);
+        const notionUrl = urlMatch ? urlMatch[0] : null;
+
+        const titleMatch = fullText.match(/[""']?([^""'\n]+GoFormz[^""'\n]+)[""']?/i)
+          || fullText.match(/titled?\s+[""']?([^""'\n]+)[""']?/i);
+        const pageTitle = titleMatch ? titleMatch[1].replace(/^["']|["']$/g, '') : "Implementation Plan";
+
+        setLoading(false);
+
+        if (data.stop_reason === "end_turn" || data.stop_reason === "tool_use") {
+          showSuccess(pageTitle, notionUrl);
+        } else {
+          showLog("Claude responded:\n\n" + fullText);
+        }
+
+      } catch (err) {
+        setLoading(false);
+        showError((err && err.message) || "An unexpected error occurred.");
+      }
+    }
+  </script>
+</body>
+</html>
